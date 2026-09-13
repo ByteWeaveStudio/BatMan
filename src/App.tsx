@@ -6,6 +6,7 @@ import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastContext';
 import { ConfirmProvider } from './components/Confirm';
 import { AppShell } from './components/AppShell';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { Spinner } from './components/primitives';
 import { Login } from './pages/Login';
 import { Register } from './pages/Register';
@@ -29,11 +30,11 @@ export function App() {
                   <Route path="/login" element={<GuestOnly><Login /></GuestOnly>} />
                   <Route path="/register" element={<GuestOnly><Register /></GuestOnly>} />
                   <Route element={<AuthedLayout />}>
-                    <Route index element={<Dashboard />} />
-                    <Route path="analytics" element={<Lazy><Analytics /></Lazy>} />
-                    <Route path="expenses" element={<Lazy><Expenses /></Lazy>} />
-                    <Route path="portfolio" element={<Lazy><Portfolio /></Lazy>} />
-                    <Route path="growth" element={<Lazy><Growth /></Lazy>} />
+                    <Route index element={<Lazy label="Dashboard"><Dashboard /></Lazy>} />
+                    <Route path="analytics" element={<Lazy label="Analytics"><Analytics /></Lazy>} />
+                    <Route path="expenses" element={<Lazy label="Expenses"><Expenses /></Lazy>} />
+                    <Route path="portfolio" element={<Lazy label="Portfolio"><Portfolio /></Lazy>} />
+                    <Route path="growth" element={<Lazy label="Growth"><Growth /></Lazy>} />
                     {/* v1 URLs, with and without the .html the host may strip */}
                     {['dashboard', 'dashboard.html'].map((p) => (
                       <Route key={p} path={p} element={<Navigate to="/" replace />} />
@@ -59,8 +60,14 @@ export function App() {
   );
 }
 
-function Lazy({ children }: { children: ReactNode }) {
-  return <Suspense fallback={<Spinner large />}>{children}</Suspense>;
+/** One boundary per route, so a failing page leaves the shell and nav usable. */
+function Lazy({ children, label }: { children: ReactNode; label?: string }) {
+  const { pathname } = useLocation();
+  return (
+    <ErrorBoundary resetKey={pathname} label={label}>
+      <Suspense fallback={<Spinner large />}>{children}</Suspense>
+    </ErrorBoundary>
+  );
 }
 
 /**

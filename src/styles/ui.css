@@ -927,3 +927,77 @@
   white-space: nowrap;
   min-width: 0;
 }
+
+/* ---------------- Crash screen ---------------- */
+
+.crash {
+  max-width: 42rem;
+  margin: var(--s-10) auto;
+  padding: var(--s-6);
+  background: var(--surface);
+  border: 1px solid var(--danger-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+}
+
+.crash__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-full);
+  background: var(--danger-soft);
+  color: var(--danger-text);
+  margin-bottom: var(--s-4);
+}
+
+.crash__icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.crash__title {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.crash__body {
+  margin: var(--s-2) auto 0;
+  max-width: 46ch;
+  color: var(--text-muted);
+}
+
+.crash__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-2);
+  margin-top: var(--s-5);
+}
+
+.crash__details {
+  margin-top: var(--s-5);
+  text-align: left;
+}
+
+.crash__details summary {
+  cursor: pointer;
+  font-size: var(--text-sm);
+  color: var(--text-subtle);
+}
+
+.crash__details pre {
+  margin-top: var(--s-2);
+  padding: var(--s-3);
+  max-height: 260px;
+  overflow: auto;
+  background: var(--surface-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--text-muted);
+}
