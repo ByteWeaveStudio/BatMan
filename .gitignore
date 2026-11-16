@@ -9,3 +9,4 @@ dev-dist/
 
 # Security rules are managed in the Firebase console, not published here.
 database.rules.json
+statements/

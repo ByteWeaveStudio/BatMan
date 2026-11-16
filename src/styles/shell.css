@@ -6,7 +6,12 @@
 */
 
 .shell {
+  --rail-now: var(--rail-w);
   min-height: 100dvh;
+}
+
+.shell--rail-collapsed {
+  --rail-now: var(--rail-w-collapsed);
 }
 
 /* ---------------- Top bar ---------------- */
@@ -68,15 +73,17 @@
     z-index: var(--z-rail);
     display: flex;
     flex-direction: column;
-    width: var(--rail-w);
+    width: var(--rail-now);
     padding: var(--s-4) var(--s-3);
+    transition: width var(--dur-base) var(--ease);
     background: color-mix(in srgb, var(--surface) 60%, transparent);
     backdrop-filter: blur(12px);
     border-right: 1px solid var(--border);
   }
 
   .topbar {
-    left: var(--rail-w);
+    left: var(--rail-now);
+    transition: left var(--dur-base) var(--ease);
   }
 
   .topbar__brand {
@@ -153,9 +160,50 @@
 }
 
 .rail__foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
   margin-top: auto;
   padding: var(--s-3);
   border-top: 1px solid var(--border);
+}
+
+.rail__toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  margin: 0 calc(var(--s-3) * -1);
+  border-radius: var(--r-md);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--text-subtle);
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+
+.rail__toggle:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+/* Collapsed rail: icons only, centred. */
+.shell--rail-collapsed .rail__brand {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.shell--rail-collapsed .rail__link,
+.shell--rail-collapsed .rail__toggle {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.shell--rail-collapsed .rail__foot {
+  padding-inline: 0;
+}
+
+.shell--rail-collapsed .rail__toggle {
+  margin: 0;
 }
 
 /* ---------------- Year picker ---------------- */
@@ -182,9 +230,9 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Only one year control is visible at a time. */
+/* Only one year control is visible at a time; a collapsed rail hands it to the top bar. */
 @media (min-width: 1024px) {
-  .topbar__year {
+  .shell:not(.shell--rail-collapsed) .topbar__year {
     display: none;
   }
 }
@@ -315,8 +363,9 @@
 
 @media (min-width: 1024px) {
   .main {
-    margin-left: var(--rail-w);
+    margin-left: var(--rail-now);
     padding-bottom: var(--s-6);
+    transition: margin-left var(--dur-base) var(--ease);
   }
 }
 

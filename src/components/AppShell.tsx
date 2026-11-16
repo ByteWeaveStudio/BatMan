@@ -22,8 +22,31 @@ const NAV: NavItem[] = [
   { to: '/growth', label: 'Growth', short: 'Growth', icon: 'growth' },
 ];
 
+const RAIL_KEY = 'batman.rail';
+
+function useRailCollapsed() {
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem(RAIL_KEY) === 'collapsed';
+    } catch {
+      return false;
+    }
+  });
+  const toggle = () =>
+    setCollapsed((prev) => {
+      try {
+        localStorage.setItem(RAIL_KEY, prev ? 'expanded' : 'collapsed');
+      } catch {
+        /* storage unavailable */
+      }
+      return !prev;
+    });
+  return [collapsed, toggle] as const;
+}
+
 export function AppShell() {
   const { pathname } = useLocation();
+  const [collapsed, toggleRail] = useRailCollapsed();
 
   // Route changes should start at the top, like a page load would.
   useEffect(() => {
@@ -31,11 +54,11 @@ export function AppShell() {
   }, [pathname]);
 
   return (
-    <div className="shell">
+    <div className={`shell${collapsed ? ' shell--rail-collapsed' : ''}`}>
       <aside className="rail">
         <div className="rail__brand">
           <BatMark size={28} />
-          <span className="rail__wordmark">BatMan</span>
+          {collapsed ? null : <span className="rail__wordmark">BatMan</span>}
         </div>
         <nav className="rail__nav" aria-label="Main">
           {NAV.map((item) => (
@@ -44,14 +67,25 @@ export function AppShell() {
               to={item.to}
               end={item.to === '/'}
               className={({ isActive }) => `rail__link${isActive ? ' is-active' : ''}`}
+              title={collapsed ? item.label : undefined}
             >
               <Icon name={item.icon} className="rail__icon" />
-              <span>{item.label}</span>
+              <span className={collapsed ? 'sr-only' : undefined}>{item.label}</span>
             </NavLink>
           ))}
         </nav>
         <div className="rail__foot">
-          <YearPicker />
+          {collapsed ? null : <YearPicker />}
+          <button
+            type="button"
+            className="rail__toggle"
+            onClick={toggleRail}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            <Icon name={collapsed ? 'chevronRight' : 'chevronLeft'} className="rail__icon" />
+            {collapsed ? null : <span>Collapse</span>}
+          </button>
         </div>
       </aside>
 

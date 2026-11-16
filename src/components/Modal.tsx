@@ -32,6 +32,9 @@ export function Modal({
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        // Stacked dialogs: only the topmost one closes.
+        const overlays = document.querySelectorAll('.overlay');
+        if (overlays[overlays.length - 1] !== panelRef.current?.parentElement) return;
         e.stopPropagation();
         onClose();
       }

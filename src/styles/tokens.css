@@ -52,6 +52,7 @@
 
   /* Layout */
   --rail-w: 232px;
+  --rail-w-collapsed: 68px;
   --topbar-h: 56px;
   --tabbar-h: 58px;
   --content-max: 1440px;
