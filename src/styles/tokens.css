@@ -4,6 +4,8 @@
   /* Type */
   --font-sans: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
+  --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+
   --text-2xs: 0.6875rem;
   --text-xs: 0.75rem;
   --text-sm: 0.8125rem;
@@ -36,11 +38,11 @@
   --s-16: 4rem;
 
   /* Radius */
-  --r-xs: 4px;
-  --r-sm: 6px;
-  --r-md: 10px;
-  --r-lg: 14px;
-  --r-xl: 20px;
+  --r-xs: 5px;
+  --r-sm: 9px;
+  --r-md: 12px;
+  --r-lg: 20px;
+  --r-xl: 24px;
   --r-full: 999px;
 
   /* Motion */
@@ -51,8 +53,8 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* Layout */
-  --rail-w: 232px;
-  --rail-w-collapsed: 68px;
+  --rail-w: 214px;
+  --rail-w-collapsed: 80px;
   --topbar-h: 56px;
   --tabbar-h: 58px;
   --content-max: 1440px;
@@ -71,40 +73,41 @@
 [data-theme='light'] {
   color-scheme: light;
 
-  --bg: #f7f7f5;
-  --bg-grad: radial-gradient(1200px 600px at 15% -10%, #faf6ea 0%, transparent 62%),
-             radial-gradient(900px 500px at 100% 0%, #f6f4ee 0%, transparent 55%);
+  --bg: #eceff8;
+  --bg-grad: linear-gradient(#f6e2e2, #e3e3f4 55%, #dbe8f2);
   --surface: #ffffff;
-  --surface-2: #faf9f7;
-  --surface-hover: #f4f3f0;
-  --surface-active: #eceae5;
-  --surface-inset: #f6f5f2;
+  --surface-2: #f6f6fb;
+  --surface-hover: #eceef7;
+  --surface-active: #dfe2f0;
+  --surface-inset: #f0f1f8;
 
-  --border: #e8e6e1;
-  --border-strong: #d6d3cc;
-  --border-focus: #b8860b;
+  /* Frosted panels over the scene. Tables and sticky cells use --surface. */
+  --glass: rgba(255, 255, 255, 0.8);
+  --glass-edge: rgba(255, 255, 255, 0.85);
 
-  --text: #14130f;
-  --text-muted: #5f5c54;
-  --text-subtle: #8c887e;
+  --border: #dfe1ee;
+  --border-strong: #b9bed8;
+  --border-focus: #1d2350;
+
+  --text: #1d2350;
+  --text-muted: #474d78;
+  --text-subtle: #5f658c;
   --text-inverse: #ffffff;
 
-  --ink: #14130f;
-  --ink-hover: #2a2722;
+  --ink: #1d2350;
+  --ink-hover: #2c3470;
   --on-ink: #ffffff;
 
-  /* Gold: bright yellow can't carry text on white, so fills and text are
-     separate steps of the same hue. --accent 3.25:1, --accent-text 4.92:1. */
-  --accent: #b8860b;
-  --accent-hover: #a97a05;
-  --accent-text: #a16207;
-  --accent-soft: #fdf3d7;
-  --accent-border: #ecd79a;
-  --on-accent: #1a1300;
+  --accent: #27804f;
+  --accent-hover: #24744b;
+  --accent-text: #1f6b45;
+  --accent-soft: #dff2e6;
+  --accent-border: #a9d8bc;
+  --on-accent: #ffffff;
 
   --success: #0f9d58;
   --success-text: #0a7a44;
-  --success-soft: #e7f6ee;
+  --success-soft: #e2f5ea;
   --warn: #ea580c;
   --warn-text: #c2410c;
   --warn-soft: #fdeee3;
@@ -122,76 +125,86 @@
   --pillar-relationships-soft: #fdedf1;
   --pillar-finance-soft: #fdf3e3;
 
-  --shadow-xs: 0 1px 2px rgba(20, 19, 15, 0.05);
-  --shadow-sm: 0 1px 2px rgba(20, 19, 15, 0.05), 0 2px 6px rgba(20, 19, 15, 0.04);
-  --shadow-md: 0 2px 4px rgba(20, 19, 15, 0.04), 0 8px 20px rgba(20, 19, 15, 0.07);
-  --shadow-lg: 0 4px 8px rgba(20, 19, 15, 0.05), 0 20px 48px rgba(20, 19, 15, 0.12);
-  --scrim: rgba(20, 19, 15, 0.42);
+  --shadow-xs: 0 1px 2px rgba(29, 35, 80, 0.06);
+  --shadow-sm: 0 1px 2px rgba(29, 35, 80, 0.05), 0 6px 18px rgba(29, 35, 80, 0.07);
+  --shadow-md: 0 2px 4px rgba(29, 35, 80, 0.05), 0 10px 28px rgba(29, 35, 80, 0.1);
+  --shadow-lg: 0 4px 8px rgba(29, 35, 80, 0.06), 0 24px 56px rgba(29, 35, 80, 0.18);
+  --scrim: rgba(29, 35, 80, 0.42);
 
-  --grid-line: #efeeea;
-  --track: #ebe9e4;
+  --grid-line: #e8eaf4;
+  --track: #dfe2ef;
 }
 
-/* ---------- Dark ---------- */
+/* The page under the scene picks up the light of the hour. */
+[data-time='noon'] {
+  --bg-grad: linear-gradient(#dcedf6, #e4f0ea 55%, #e9eef6);
+}
+
+[data-time='dusk'] {
+  --bg-grad: linear-gradient(#f9d9bf, #eccbd6 55%, #d9cfec);
+}
+
+/* ---------- Dark (night) ---------- */
 [data-theme='dark'] {
   color-scheme: dark;
 
-  --bg: #0a0a0b;
-  --bg-grad: radial-gradient(1100px 560px at 15% -10%, #17150c 0%, transparent 62%),
-             radial-gradient(900px 500px at 100% 0%, #131315 0%, transparent 55%);
-  --surface: #141416;
-  --surface-2: #1a1a1d;
-  --surface-hover: #212126;
-  --surface-active: #2a2a30;
-  --surface-inset: #101012;
+  --bg: #111849;
+  --bg-grad: linear-gradient(#1b2566, #111849);
+  --surface: #1b2562;
+  --surface-2: #212c70;
+  --surface-hover: #2a3680;
+  --surface-active: #354192;
+  --surface-inset: #161f54;
 
-  --border: #26262b;
-  --border-strong: #3a3a42;
-  --border-focus: #f5c518;
+  --glass: rgba(27, 37, 98, 0.88);
+  --glass-edge: rgba(143, 155, 234, 0.32);
 
-  --text: #ededf0;
-  --text-muted: #a1a1aa;
-  --text-subtle: #71717a;
-  --text-inverse: #0a0a0b;
+  --border: #35408a;
+  --border-strong: #5964b4;
+  --border-focus: #ffffff;
 
-  --ink: #ededf0;
+  --text: #f3f4ff;
+  --text-muted: #c5cbf4;
+  --text-subtle: #a9b1e4;
+  --text-inverse: #111849;
+
+  --ink: #f3f4ff;
   --ink-hover: #ffffff;
-  --on-ink: #0a0a0b;
+  --on-ink: #141c55;
 
-  /* On near-black the full bat-signal gold clears 11:1, so one step does both. */
-  --accent: #f5c518;
-  --accent-hover: #ffd94d;
-  --accent-text: #f5c518;
-  --accent-soft: #241d07;
-  --accent-border: #5c4a10;
-  --on-accent: #0a0a0b;
+  --accent: #7fd39c;
+  --accent-hover: #98e0b0;
+  --accent-text: #98e0b0;
+  --accent-soft: #1f4358;
+  --accent-border: #3c7a78;
+  --on-accent: #10183f;
 
   --success: #34d399;
-  --success-text: #6ee7b7;
-  --success-soft: #0e2a1e;
+  --success-text: #7be8bb;
+  --success-soft: #17405a;
   --warn: #fb923c;
   --warn-text: #fdba74;
-  --warn-soft: #2a1a0c;
+  --warn-soft: #43304f;
   --danger: #f87171;
-  --danger-text: #fca5a5;
-  --danger-soft: #2b1516;
-  --danger-border: #5c2a2c;
+  --danger-text: #ffb0b0;
+  --danger-soft: #472650;
+  --danger-border: #87426a;
 
   --pillar-health: #12ab9c;
   --pillar-career: #7c83f2;
   --pillar-relationships: #f4536e;
   --pillar-finance: #c98500;
-  --pillar-health-soft: #0d2523;
-  --pillar-career-soft: #1a1c33;
-  --pillar-relationships-soft: #2c1519;
-  --pillar-finance-soft: #241b06;
+  --pillar-health-soft: #183b69;
+  --pillar-career-soft: #2a3280;
+  --pillar-relationships-soft: #3f2a66;
+  --pillar-finance-soft: #37335a;
 
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.5);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 2px 4px rgba(0, 0, 0, 0.45), 0 8px 20px rgba(0, 0, 0, 0.55);
-  --shadow-lg: 0 4px 8px rgba(0, 0, 0, 0.5), 0 20px 48px rgba(0, 0, 0, 0.7);
-  --scrim: rgba(0, 0, 0, 0.72);
+  --shadow-xs: 0 1px 2px rgba(4, 8, 36, 0.4);
+  --shadow-sm: 0 1px 2px rgba(4, 8, 36, 0.35), 0 6px 18px rgba(4, 8, 36, 0.3);
+  --shadow-md: 0 2px 4px rgba(4, 8, 36, 0.4), 0 10px 28px rgba(4, 8, 36, 0.4);
+  --shadow-lg: 0 4px 8px rgba(4, 8, 36, 0.45), 0 24px 56px rgba(4, 8, 36, 0.6);
+  --scrim: rgba(6, 10, 42, 0.7);
 
-  --grid-line: #202024;
-  --track: #26262b;
+  --grid-line: #2a3577;
+  --track: #333e88;
 }

@@ -9,6 +9,7 @@ import { currency, sanitizeAmount } from '../lib/format';
 import { Card, EmptyState, Field, PageHeader, Spinner, Stat } from '../components/primitives';
 import { Modal } from '../components/Modal';
 import { Icon } from '../components/Icon';
+import { SavingsJar } from '../components/SavingsJar';
 import { PORTFOLIO_MONTHS, type LineItem, type PortfolioFieldKey, type PortfolioMonthKey } from '../lib/types';
 
 interface CellTarget {
@@ -34,20 +35,23 @@ export function Portfolio() {
     <>
       <PageHeader title="Portfolio" sub={`Money in and out across ${year}`} />
 
-      <div className="stat-row">
-        <OpeningBalance value={api.portfolio.openingBalance} onSave={api.saveOpeningBalance} />
-        <Stat
-          label="Total savings"
-          value={currency(api.totals.savings)}
-          tone={api.totals.savings < 0 ? 'neg' : api.totals.savings > 0 ? 'pos' : undefined}
-          meta={`${currency(api.totals.income)} in · ${currency(api.totals.expense)} out`}
-        />
-        <Stat
-          label="Closing balance"
-          value={currency(api.totals.closing)}
-          tone={api.totals.closing < 0 ? 'neg' : undefined}
-          meta="Opening balance plus savings"
-        />
+      <div className="money-top">
+        <SavingsJar savings={api.totals.savings} income={api.totals.income} />
+        <div className="stat-row">
+          <OpeningBalance value={api.portfolio.openingBalance} onSave={api.saveOpeningBalance} />
+          <Stat
+            label="Total savings"
+            value={currency(api.totals.savings)}
+            tone={api.totals.savings < 0 ? 'neg' : api.totals.savings > 0 ? 'pos' : undefined}
+            meta={`${currency(api.totals.income)} in · ${currency(api.totals.expense)} out`}
+          />
+          <Stat
+            label="Closing balance"
+            value={currency(api.totals.closing)}
+            tone={api.totals.closing < 0 ? 'neg' : undefined}
+            meta="Opening balance plus savings"
+          />
+        </div>
       </div>
 
       {api.loading ? (

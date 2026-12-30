@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { get, set } from 'firebase/database';
+import { get, runTransaction, set, update as dbUpdate } from 'firebase/database';
 import { pathRef, sectionPath } from '../lib/paths';
 import { useDbValue } from './useDbValue';
 import { currentMonth, currentQuarter } from '../lib/dates';
-import type { ArchivedGoal, Goal, GoalType, GoalsNode } from '../lib/types';
+import { addPath, listEntries, periodEntries, readGoals, rollOver, type GoalEntry, type Now, type PeriodType } from '../lib/goalPeriods';
+import type { Goal, GoalsNode } from '../lib/types';
 
 const EMPTY: GoalsNode = {};
 
@@ -11,144 +12,101 @@ function normalize(raw: unknown): GoalsNode {
   return (raw as GoalsNode) ?? EMPTY;
 }
 
-function listOf(node: GoalsNode, type: GoalType): Goal[] {
-  const value = node[type];
-  if (Array.isArray(value)) return value.filter(Boolean);
-  // RTDB hands sparse arrays back as objects.
-  if (value && typeof value === 'object') {
-    return Object.keys(value)
-      .sort((a, b) => Number(a) - Number(b))
-      .map((k) => (value as unknown as Record<string, Goal>)[k])
-      .filter(Boolean);
-  }
-  return [];
-}
-
 export function useGoals(uid: string, year: number) {
-  const path = uid ? sectionPath(uid, year, 'goals') : null;
-  const { data, loading } = useDbValue<GoalsNode>(path, normalize);
+  const { data, loading, error } = useDbValue<GoalsNode>(uid ? sectionPath(uid, year, 'goals') : null, normalize);
 
-  const goals = useMemo(
-    () => ({
-      yearly: listOf(data, 'yearly'),
-      quarterly: listOf(data, 'quarterly'),
-      monthly: listOf(data, 'monthly'),
-    }),
-    [data],
-  );
+  const nowYear = new Date().getFullYear();
+  const month = currentMonth();
+  const quarter = currentQuarter();
+  const now = useMemo<Now>(() => ({ year: nowYear, month, quarter }), [nowYear, month, quarter]);
+
+  const yearly = useMemo(() => listEntries(data, 'yearly'), [data]);
+  const period = useCallback((type: PeriodType, n: number) => periodEntries(data, type, n, year, now), [data, year, now]);
 
   const write = useCallback(
-    (type: GoalType, next: Goal[]) => {
-      if (!uid) return Promise.resolve();
-      return set(pathRef(sectionPath(uid, year, 'goals', type)), next);
-    },
+    (path: string, next: Goal[]) => (uid ? set(pathRef(sectionPath(uid, year, 'goals', path)), next) : Promise.resolve()),
     [uid, year],
   );
 
-  const add = useCallback(
-    (type: GoalType, text: string) => {
+  const append = useCallback(
+    (path: string, text: string) => {
       const clean = text.trim();
       if (!clean) return Promise.resolve();
-      return write(type, [...goals[type], { text: clean, completed: false, createdAt: Date.now() }]);
+      return write(path, [...readGoals(data, path), { text: clean, completed: false, createdAt: Date.now() }]);
     },
-    [goals, write],
+    [data, write],
   );
 
-  const update = useCallback(
-    (type: GoalType, index: number, text: string) => {
-      const clean = text.trim();
-      const next = [...goals[type]];
-      if (!next[index]) return Promise.resolve();
-      if (!clean) next.splice(index, 1);
-      else next[index] = { ...next[index], text: clean };
-      return write(type, next);
-    },
-    [goals, write],
+  const addYearly = useCallback((text: string) => append('yearly', text), [append]);
+  const add = useCallback(
+    (type: PeriodType, n: number, text: string) => append(addPath(data, type, n, year, now), text),
+    [append, data, year, now],
   );
 
-  const toggle = useCallback(
-    (type: GoalType, index: number) => {
-      const next = [...goals[type]];
-      if (!next[index]) return Promise.resolve();
-      next[index] = { ...next[index], completed: !next[index].completed };
-      return write(type, next);
+  /** `change` returns null to drop the goal. */
+  const edit = useCallback(
+    (entry: GoalEntry, change: (goal: Goal) => Goal | null) => {
+      const next = readGoals(data, entry.path);
+      if (!next[entry.index]) return Promise.resolve();
+      const changed = change(next[entry.index]);
+      if (changed) next[entry.index] = changed;
+      else next.splice(entry.index, 1);
+      return write(entry.path, next);
     },
-    [goals, write],
+    [data, write],
   );
 
-  const remove = useCallback(
-    (type: GoalType, index: number) => {
-      const next = [...goals[type]];
-      if (!next[index]) return Promise.resolve();
-      next.splice(index, 1);
-      return write(type, next);
+  const rename = useCallback(
+    (entry: GoalEntry, text: string) => edit(entry, (g) => (text.trim() ? { ...g, text: text.trim() } : null)),
+    [edit],
+  );
+  const toggle = useCallback((entry: GoalEntry) => edit(entry, (g) => ({ ...g, completed: !g.completed })), [edit]);
+  const remove = useCallback((entry: GoalEntry) => edit(entry, () => null), [edit]);
+
+  /** Copies a goal to another list, possibly in another year; `move` also removes the original. */
+  const carry = useCallback(
+    async (entry: GoalEntry, toYear: number, toPath: string, move: boolean) => {
+      if (!uid) return;
+      const target = sectionPath(uid, toYear, 'goals');
+      const snap = await get(pathRef(target));
+      const existing = readGoals(normalize(snap.val()), toPath);
+      const patch: Record<string, Goal[]> = {
+        [`${toYear}/goals/${toPath}`]: [...existing, { text: entry.goal.text, completed: false, createdAt: Date.now() }],
+      };
+      if (move) patch[`${year}/goals/${entry.path}`] = readGoals(data, entry.path).filter((_, i) => i !== entry.index);
+      await dbUpdate(pathRef(`users/${uid}/years`), patch);
     },
-    [goals, write],
+    [uid, year, data],
   );
 
-  const loadHistory = useCallback(
-    async (type: GoalType): Promise<ArchivedGoal[]> => {
-      if (!uid) return [];
-      const snap = await get(pathRef(sectionPath(uid, year, 'goals', 'history', type)));
-      const value = snap.val();
-      if (Array.isArray(value)) return value.filter(Boolean);
-      if (value && typeof value === 'object') return Object.values(value as Record<string, ArchivedGoal>).filter(Boolean);
-      return [];
-    },
-    [uid, year],
-  );
+  useRollover(uid, year, data, loading || !!error, now);
 
-  useRollover(uid, year, data, loading);
-
-  return { goals, loading, add, update, toggle, remove, loadHistory };
+  return { loading, now, yearly, period, addYearly, add, rename, toggle, remove, carry };
 }
 
-/**
- * Monthly and quarterly goals archive themselves when the period rolls over.
- * Guarded per uid+year so React's double-invoked effects can't archive twice.
- */
-function useRollover(uid: string, year: number, node: GoalsNode, loading: boolean) {
-  const done = useRef<string>('');
+export type GoalsApi = ReturnType<typeof useGoals>;
 
-  const run = useCallback(async () => {
-    const month = currentMonth();
-    const quarter = currentQuarter();
-    const meta = node._metadata ?? {};
-
-    const jobs: { type: GoalType; last: number | undefined; now: number; period: string }[] = [
-      { type: 'monthly', last: meta.lastMonth, now: month, period: `Month ${meta.lastMonth}/${year}` },
-      { type: 'quarterly', last: meta.lastQuarter, now: quarter, period: `Q${meta.lastQuarter} ${year}` },
-    ];
-
-    for (const job of jobs) {
-      const metaKey = job.type === 'monthly' ? 'lastMonth' : 'lastQuarter';
-      const metaPath = sectionPath(uid, year, 'goals', '_metadata', metaKey);
-
-      if (job.last === undefined || job.last === null) {
-        await set(pathRef(metaPath), job.now);
-        continue;
-      }
-      if (job.last === job.now) continue;
-
-      const current = listOf(node, job.type);
-      if (current.length > 0) {
-        const historyPath = sectionPath(uid, year, 'goals', 'history', job.type);
-        const snap = await get(pathRef(historyPath));
-        const existing: ArchivedGoal[] = Array.isArray(snap.val()) ? snap.val().filter(Boolean) : [];
-        const archived = current.map((g) => ({ ...g, period: job.period, archivedAt: Date.now() }));
-        await set(pathRef(historyPath), [...existing, ...archived]);
-        await set(pathRef(sectionPath(uid, year, 'goals', job.type)), []);
-      }
-      await set(pathRef(metaPath), job.now);
-    }
-  }, [uid, year, node]);
+/** A transaction, so two open devices can't archive the same period twice. */
+function useRollover(uid: string, year: number, node: GoalsNode, blocked: boolean, now: Now) {
+  const running = useRef(false);
 
   useEffect(() => {
-    // Only the live year rolls over; browsing an old year must not mutate it.
-    if (!uid || loading || year !== new Date().getFullYear()) return;
-    const key = `${uid}:${year}`;
-    if (done.current === key) return;
-    done.current = key;
-    void run();
-  }, [uid, year, loading, run]);
+    // Only the live year rolls over; browsing another year must not mutate it.
+    if (!uid || blocked || year !== now.year || running.current) return;
+    if (rollOver(node, now, 0) === node) return;
+    running.current = true;
+    runTransaction(
+      pathRef(sectionPath(uid, year, 'goals')),
+      (raw: GoalsNode | null) => {
+        const current = raw ?? {};
+        const next = rollOver(current, now, Date.now());
+        return next === current ? undefined : next;
+      },
+      { applyLocally: false },
+    )
+      .catch((err) => console.error('Goal rollover failed', err))
+      .finally(() => {
+        running.current = false;
+      });
+  }, [uid, year, node, blocked, now]);
 }

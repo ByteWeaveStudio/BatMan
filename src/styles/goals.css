@@ -1,0 +1,444 @@
+.goal-tone--year { --tone: #c0a3ee; }
+.goal-tone--quarter { --tone: #86b8f2; }
+.goal-tone--month { --tone: #f29a8a; }
+
+/* ---------------- Achievement rates ---------------- */
+
+.goal-rates {
+  display: grid;
+  gap: var(--s-3);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: var(--s-3);
+}
+
+.goal-rate {
+  padding: var(--s-4) var(--s-5);
+  border-top: 4px solid var(--tone);
+}
+
+.goal-rate__label {
+  font-size: var(--text-lg);
+}
+
+.goal-rate__value {
+  min-height: 32px;
+  margin: var(--s-1) 0 var(--s-2);
+  font-size: var(--text-2xl);
+}
+
+.goal-rate__meta {
+  margin-top: var(--s-2);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+@media (max-width: 560px) {
+  .goal-rates {
+    gap: var(--s-2);
+  }
+
+  .goal-rate {
+    padding: var(--s-3);
+  }
+
+  .goal-rate__label {
+    font-size: var(--text-md);
+  }
+
+  .goal-rate__meta {
+    font-size: var(--text-xs);
+  }
+}
+
+/* ---------------- Year roadmap ---------------- */
+
+.roadmap {
+  display: grid;
+  gap: var(--s-3);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: var(--s-4);
+}
+
+.roadmap__quarter {
+  padding: var(--s-2);
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--r-lg);
+  backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow: var(--shadow-sm);
+}
+
+.roadmap__quarter.is-current {
+  box-shadow: 0 0 0 2px var(--accent), var(--shadow-sm);
+}
+
+.roadmap__head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--s-2);
+  width: 100%;
+  min-height: 40px;
+  padding: var(--s-1) var(--s-2);
+  border-radius: var(--r-md);
+  text-align: left;
+}
+
+.roadmap__name {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+}
+
+.roadmap__range {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.roadmap__tally {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.roadmap__months {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-1);
+  margin-top: var(--s-1);
+}
+
+.roadmap__month {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-height: 52px;
+  padding: var(--s-2) 2px;
+  border-radius: var(--r-md);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.roadmap__month[aria-current] {
+  font-weight: var(--weight-bold);
+  background: var(--accent-soft);
+}
+
+.roadmap__head:hover,
+.roadmap__month:hover {
+  background: var(--surface-hover);
+}
+
+.roadmap__head[aria-pressed='true'],
+.roadmap__month[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.roadmap__head[aria-pressed='true'] .roadmap__range {
+  color: inherit;
+}
+
+.roadmap__pips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+  min-height: 12px;
+}
+
+.roadmap__pips i {
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+
+.roadmap__pips i.is-done {
+  background: currentColor;
+}
+
+.roadmap__pips em {
+  font-size: var(--text-2xs);
+  font-style: normal;
+  line-height: 1;
+}
+
+/* ---------------- Period panels ---------------- */
+
+.goals-board {
+  display: grid;
+  gap: var(--s-4);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+/* Phones lead with the nearest horizon; wide screens read big to small. */
+.goal-panel--month { order: 1; }
+.goal-panel--quarter { order: 2; }
+.goal-panel--year { order: 3; }
+
+@media (min-width: 900px) {
+  .roadmap {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .goals-board {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .goal-panel--month { order: 3; }
+  .goal-panel--year { order: 1; }
+}
+
+.goal-panel__header {
+  padding: var(--s-4) var(--s-5) var(--s-5);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--tone) 34%, var(--surface)), color-mix(in srgb, var(--tone) 14%, var(--surface)));
+  --track: color-mix(in srgb, var(--text) 16%, transparent);
+}
+
+.goal-panel__top {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: 36px;
+}
+
+.goal-panel__top .icon-btn {
+  width: 36px;
+  height: 36px;
+  color: var(--text);
+}
+
+.goal-panel__top .icon-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.goal-panel__kind {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+.goal-panel__status {
+  margin-left: var(--s-1);
+  padding: 2px var(--s-2);
+  border: 1px solid currentColor;
+  border-radius: var(--r-full);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+}
+
+.goal-panel__status.is-current {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--on-ink);
+}
+
+.goal-panel__title {
+  font-size: 2.25rem;
+  line-height: 1.1;
+}
+
+.goal-panel__count {
+  margin: var(--s-1) 0 var(--s-3);
+  font-size: var(--text-sm);
+}
+
+.goal-panel__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: var(--s-4) var(--s-5) var(--s-5);
+}
+
+.goal-panel__body:empty {
+  display: none;
+}
+
+.goal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.goal-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+  padding: var(--s-2);
+  margin: 0 calc(var(--s-2) * -1);
+  border-radius: var(--r-sm);
+}
+
+.goal-row:hover,
+.goal-row:focus-within {
+  background: var(--surface-hover);
+}
+
+.goal-row .check {
+  margin-top: 2px;
+}
+
+.goal-row__text {
+  flex: 1;
+  min-width: 0;
+  padding: 1px 0;
+  border: none;
+  background: transparent;
+  font-size: var(--text-md);
+  line-height: 1.45;
+  resize: none;
+  overflow: hidden;
+}
+
+.goal-row__text:focus {
+  outline: none;
+  box-shadow: 0 1px 0 0 var(--accent);
+}
+
+.goal-row.is-done .goal-row__text {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.goal-row__actions {
+  display: flex;
+  flex: none;
+  margin: -3px 0;
+}
+
+@media (hover: hover) {
+  .goal-row__actions {
+    opacity: 0;
+  }
+
+  .goal-row:hover .goal-row__actions,
+  .goal-row:focus-within .goal-row__actions {
+    opacity: 1;
+  }
+}
+
+.goal-add {
+  display: flex;
+  gap: var(--s-2);
+}
+
+.goal-add .input {
+  flex: 1;
+  height: 40px;
+}
+
+.goal-add .btn {
+  --btn-h: 40px;
+  flex: none;
+}
+
+/* ---------------- Looking back ---------------- */
+
+.goals-board {
+  scroll-margin-top: var(--s-4);
+}
+
+.look-back {
+  display: grid;
+  gap: var(--s-4);
+  margin-top: var(--s-8);
+}
+
+.look-back__title {
+  font-size: 2rem;
+}
+
+.look-back__total {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.look-back__empty {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-3) var(--s-4);
+  padding: var(--s-5);
+}
+
+.look-back__grid {
+  display: grid;
+  gap: var(--s-3);
+  grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr));
+  padding: var(--s-4);
+}
+
+.past-period {
+  padding: var(--s-3) var(--s-4) var(--s-4);
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--tone) 16%, var(--surface));
+  --track: color-mix(in srgb, var(--text) 16%, transparent);
+}
+
+.past-period__head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  width: 100%;
+  min-height: 40px;
+  text-align: left;
+}
+
+.past-period__head:hover .past-period__name {
+  text-decoration: underline;
+}
+
+.past-period__name {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.past-period__detail,
+.past-period__none {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.past-period__score {
+  margin-left: auto;
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.past-period__list {
+  display: grid;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+  font-size: var(--text-base);
+  line-height: 1.4;
+}
+
+.past-period__list li {
+  display: flex;
+  gap: var(--s-2);
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.past-period__list li.is-done {
+  color: var(--text);
+  text-decoration: line-through;
+}
+
+.past-period__list svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+}
+
+.past-period__list .is-done svg {
+  color: var(--success-text);
+}

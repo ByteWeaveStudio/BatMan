@@ -12,7 +12,8 @@ Installable as a PWA, with light and dark themes.
 
 | Area | What it does |
 |---|---|
-| **Dashboard** | Yearly / quarterly / monthly goals with automatic period archiving, a "Today" habit checklist, and a month-wide habit grid with a sticky habit column and per-habit consistency scores. |
+| **Dashboard** | Today's habits as tappable tiles with streaks, and a month-wide habit grid with a sticky habit column and per-habit consistency scores. |
+| **Goals** | Yearly, quarterly and monthly goals with a roadmap of the whole year. Look back at past periods, plan future ones, and carry unfinished goals forward. |
 | **Analytics** | Completion by month, per-habit consistency, a year heatmap on a validated single-hue scale, and a weight tracker with per-month targets. |
 | **Expenses** | Add / edit / delete entries, up to 10 colour-coded categories, month or year scope, spend-over-time chart, a ranked category split, and search. |
 | **Portfolio** | A 12-month income/expense sheet. Every figure is a list of dated line items. Full table on desktop, expandable month cards on phones. |
@@ -163,6 +164,7 @@ v1, so existing data loads as-is:
 ```
 goals/{yearly|quarterly|monthly}[]     { text, completed, createdAt }
 goals/history/{type}[]                 { …goal, period, archivedAt }
+goals/{m01…m12|q01…q04}[]             { text, completed, createdAt }   planned periods
 goals/_metadata/{lastMonth,lastQuarter}
 tasks/{YYYY-MM}/{habitName}/{day}      true
 expenses/{id}                          { name, amount, date, categoryId, place, description, createdAt }
@@ -173,6 +175,10 @@ growthTree/{Pillar}[]                  area → children (topics) → children (
 weight/{YYYY-MM-DD}                    kg
 weightTargets/{1…12}                   kg
 ```
+
+Goals for the running month and quarter live in `goals/monthly` and
+`goals/quarterly`. When a period ends, `src/lib/goalPeriods.ts` archives them to
+history and promotes the plan for the new period, in one transaction.
 
 One addition: a habit with no ticks yet stores `_exists: false`. The Realtime
 Database deletes a node whose value is an empty object, so v1 silently lost
@@ -198,19 +204,16 @@ src/
 semantic tokens (`--surface`, `--text-muted`, `--accent`) and never raw hex, so
 the light and dark themes are one file apart.
 
-The brand is black and bat-signal gold. One constraint is easy to break by
-accident: **bright gold only clears 1.6:1 on white**, so light mode splits the
-hue into two steps — `--accent` (`#b8860b`, 3.25:1) for fills, focus rings and
-active states, and `--accent-text` (`#a16207`, 4.92:1) for anything that is
-actually text. Dark mode runs on a near-black surface where the full gold clears
-11:1, so one step does both. Anything sitting *on* a gold fill uses
-`--on-accent`, never white.
+The signed-in app sits on an illustrated scene (`src/components/Scene.tsx`). Its
+season follows the month, its light follows the clock (or the time-of-day
+picker), and the balloon rises with today's habits. Night is the dark theme.
+Panels are frosted with `--glass`; tables and sticky cells use the opaque
+`--surface`. Headings are Fraunces, body text is Inter, and headline figures are
+drawn by `DotNumber`.
 
-Chart colours in `src/lib/chartTheme.ts`, the pillar tokens and the category
-palette in `src/lib/color.ts` were checked with a colour-vision validator against
-both surfaces (`#ffffff` / `#141416`) — lightness band, chroma floor, CVD
-separation, normal-vision separation and contrast. Re-run that check if you
-change them.
+The chart ramps in `src/lib/chartTheme.ts` were checked with a data-viz validator
+against both surfaces (`#ffffff` / `#1b2562`). Re-run that check if you change
+them.
 
 ### Responsive behaviour
 
@@ -218,7 +221,7 @@ change them.
 |---|---|
 | `< 768px` | Bottom tab bar, single column, growth tree becomes a drill-down, portfolio becomes month cards, modals dock to the bottom edge as sheets. |
 | `768–1023px` | Two-column grids, portfolio still card-based. |
-| `>= 1024px` | Persistent left rail, multi-column grids, full portfolio table, mind map with a side panel. |
+| `>= 1024px` | Floating left rail, multi-column grids, full portfolio table, mind map with a side panel. |
 
 Safe-area insets are respected, so the tab bar and sheets clear the home
 indicator on iOS.

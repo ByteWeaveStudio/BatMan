@@ -12,6 +12,7 @@ import { Login } from './pages/Login';
 import { Register } from './pages/Register';
 import { Dashboard } from './pages/Dashboard';
 
+const Goals = lazy(() => import('./pages/Goals').then((m) => ({ default: m.Goals })));
 const Analytics = lazy(() => import('./pages/Analytics').then((m) => ({ default: m.Analytics })));
 const Expenses = lazy(() => import('./pages/Expenses').then((m) => ({ default: m.Expenses })));
 const Portfolio = lazy(() => import('./pages/Portfolio').then((m) => ({ default: m.Portfolio })));
@@ -31,6 +32,7 @@ export function App() {
                   <Route path="/register" element={<GuestOnly><Register /></GuestOnly>} />
                   <Route element={<AuthedLayout />}>
                     <Route index element={<Lazy label="Dashboard"><Dashboard /></Lazy>} />
+                    <Route path="goals" element={<Lazy label="Goals"><Goals /></Lazy>} />
                     <Route path="analytics" element={<Lazy label="Analytics"><Analytics /></Lazy>} />
                     <Route path="expenses" element={<Lazy label="Expenses"><Expenses /></Lazy>} />
                     <Route path="portfolio" element={<Lazy label="Portfolio"><Portfolio /></Lazy>} />

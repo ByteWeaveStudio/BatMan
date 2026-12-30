@@ -42,7 +42,7 @@ function contrast(a: [number, number, number], b: [number, number, number]): num
 
 const SURFACE: Record<'light' | 'dark', [number, number, number]> = {
   light: [255, 255, 255],
-  dark: [20, 20, 22],
+  dark: [27, 37, 98],
 };
 
 /**
@@ -52,7 +52,7 @@ const SURFACE: Record<'light' | 'dark', [number, number, number]> = {
  */
 export function readableColor(hex: string, mode: 'light' | 'dark'): string {
   const rgb = parseHex(hex);
-  if (!rgb) return mode === 'dark' ? '#f5c518' : '#b8860b';
+  if (!rgb) return mode === 'dark' ? '#7fd39c' : '#2c8a5a';
   const surface = SURFACE[mode];
   let current = rgb;
   for (let i = 0; i < 24 && contrast(current, surface) < 3; i++) {

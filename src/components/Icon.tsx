@@ -3,6 +3,7 @@ import type { SVGProps } from 'react';
 /* 24x24 stroke icons, drawn on a shared grid so weights match across the app. */
 const PATHS = {
   dashboard: 'M4 13h6V4H4v9Zm0 7h6v-5H4v5Zm10 0h6v-9h-6v9Zm0-16v5h6V4h-6Z',
+  goals: 'M6 21V4m0 1h12l-3 4 3 4H6',
   analytics: 'M4 20V10m5 10V4m5 16v-7m5 7V8',
   expenses: 'M4 7h16v12H4zM4 7l2-3h12l2 3M9 12h6',
   portfolio: 'M4 5h16v14H4zM4 10h16M9 10v9M14 10v9',
@@ -16,9 +17,12 @@ const PATHS = {
   chevronDown: 'm6 9 6 6 6-6',
   chevronRight: 'm9 6 6 6-6 6',
   chevronLeft: 'm15 6-6 6 6 6',
+  arrowRight: 'M5 12h14m0 0-6-6m6 6-6 6',
   arrowLeft: 'M19 12H5m0 0 6-6m-6 6 6 6',
   search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM20 20l-4-4',
   sun: 'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10ZM12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+  sunrise: 'M3 18h18M6.5 14.5a5.5 5.5 0 0 1 11 0M12 3v5M9.5 5.5 12 3l2.5 2.5M3.5 11l1.6.9M20.5 11l-1.6.9',
+  sunset: 'M3 18h18M6.5 14.5a5.5 5.5 0 0 1 11 0M12 3v5M9.5 5.5 12 8l2.5-2.5M3.5 11l1.6.9M20.5 11l-1.6.9',
   moon: 'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z',
   logout: 'M15 17l5-5-5-5M20 12H9M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6',
   calendar: 'M4 7h16v13H4zM4 11h16M8 4v4m8-4v4',

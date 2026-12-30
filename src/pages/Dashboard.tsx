@@ -1,25 +1,27 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { useUid } from '../context/AuthContext';
+import { useAuth, useUid } from '../context/AuthContext';
 import { useYear } from '../context/YearContext';
 import { useToast } from '../context/ToastContext';
 import { useConfirm } from '../components/Confirm';
-import { useGoals } from '../hooks/useGoals';
+import { useTheme } from '../context/ThemeContext';
+import { useStreaks } from '../hooks/useStreaks';
 import { dayCompletion, useTasks } from '../hooks/useTasks';
 import { MONTH_NAMES, WEEKDAY_INITIALS, currentMonth, daysInMonth, isToday, isWeekend, weekdayIndex } from '../lib/dates';
-import { percent } from '../lib/format';
-import { Card, EmptyState, PageHeader, Progress, Segmented, Spinner } from '../components/primitives';
-import { Modal } from '../components/Modal';
+import { Card, EmptyState, PageHeader, Segmented, Spinner } from '../components/primitives';
 import { Icon } from '../components/Icon';
-import type { ArchivedGoal, GoalType, Task } from '../lib/types';
+import type { Task } from '../lib/types';
 
-const GOAL_TYPES: { type: GoalType; label: string; hint: string }[] = [
-  { type: 'yearly', label: 'Yearly', hint: 'The big rocks for the whole year' },
-  { type: 'quarterly', label: 'Quarterly', hint: 'Archived automatically each quarter' },
-  { type: 'monthly', label: 'Monthly', hint: 'Archived automatically each month' },
-];
+const GREETING = { dawn: 'Good morning', noon: 'Good afternoon', dusk: 'Good evening', night: 'Good evening' };
+
+function firstName(user: { displayName: string | null; email: string | null } | null): string {
+  const raw = user?.displayName?.trim().split(/\s+/)[0] ?? user?.email?.split('@')[0].split(/[._\d-]/)[0] ?? '';
+  return raw ? `, ${raw[0].toUpperCase()}${raw.slice(1)}` : '';
+}
 
 export function Dashboard() {
   const uid = useUid();
+  const { user } = useAuth();
+  const { time } = useTheme();
   const { year, isCurrentYear } = useYear();
   const [month, setMonth] = useState(() => currentMonth());
 
@@ -28,305 +30,108 @@ export function Dashboard() {
     setMonth(isCurrentYear ? currentMonth() : 12);
   }, [year, isCurrentYear]);
 
-  const goalsApi = useGoals(uid, year);
   const tasksApi = useTasks(uid, year, month);
 
-  const todayPct = useMemo(() => {
-    if (!isCurrentYear || month !== currentMonth()) return null;
-    return dayCompletion(tasksApi.tasks, new Date().getDate());
-  }, [tasksApi.tasks, isCurrentYear, month]);
+  const isNow = isCurrentYear && month === currentMonth();
+  const day = new Date().getDate();
+  const total = tasksApi.tasks.length;
+  const done = tasksApi.tasks.filter((t) => t.days[String(day)] === true).length;
 
   return (
     <>
-      <PageHeader
-        title="Dashboard"
-        sub={
-          todayPct === null
-            ? `${MONTH_NAMES[month - 1]} ${year}`
-            : tasksApi.tasks.length === 0
-              ? `${MONTH_NAMES[month - 1]} ${year} · no habits tracked yet`
-              : `Today you're at ${percent(todayPct)} across ${tasksApi.tasks.length} habit${tasksApi.tasks.length === 1 ? '' : 's'}`
-        }
-      />
+      {isNow ? (
+        <header className="hero">
+          <h1 className="hero__title">
+            {GREETING[time]}
+            {firstName(user)}
+          </h1>
+          <p className="hero__sub">
+            {total === 0
+              ? 'Add a habit below to get off the ground.'
+              : done === total
+                ? 'All done for today. The lanterns are up.'
+                : `${done} of ${total} habits done today. Each one lifts the balloon.`}
+          </p>
+        </header>
+      ) : (
+        <PageHeader title="Dashboard" sub={`${MONTH_NAMES[month - 1]} ${year}`} />
+      )}
 
-      <div className="goal-grid">
-        {GOAL_TYPES.map((cfg) => (
-          <GoalCard key={cfg.type} cfg={cfg} api={goalsApi} />
-        ))}
-      </div>
-
-      {todayPct !== null ? <TodayCard tasks={tasksApi.tasks} onToggle={tasksApi.toggleDay} /> : null}
+      {isNow ? <TodayCard uid={uid} tasks={tasksApi.tasks} onToggle={tasksApi.toggleDay} /> : null}
 
       <HabitGrid month={month} setMonth={setMonth} year={year} api={tasksApi} />
     </>
   );
 }
 
-/* ---------------- Goals ---------------- */
-
-function GoalCard({
-  cfg,
-  api,
-}: {
-  cfg: { type: GoalType; label: string; hint: string };
-  api: ReturnType<typeof useGoals>;
-}) {
-  const confirm = useConfirm();
-  const [draft, setDraft] = useState('');
-  const [historyOpen, setHistoryOpen] = useState(false);
-  const list = api.goals[cfg.type];
-  const done = list.filter((g) => g.completed).length;
-  const pct = list.length ? (done / list.length) * 100 : 0;
-
-  function submit(e: FormEvent) {
-    e.preventDefault();
-    if (!draft.trim()) return;
-    void api.add(cfg.type, draft);
-    setDraft('');
-  }
-
-  return (
-    <>
-      <section className="card goal-card">
-        <header className="card__header goal-card__header">
-          <div className="truncate">
-            <h2 className="card__title">{cfg.label} goals</h2>
-            <p className="card__sub">{list.length ? `${done} of ${list.length} done` : cfg.hint}</p>
-          </div>
-          <button
-            type="button"
-            className="icon-btn"
-            title={`${cfg.label} goal history`}
-            aria-label={`${cfg.label} goal history`}
-            onClick={() => setHistoryOpen(true)}
-          >
-            <Icon name="history" />
-          </button>
-        </header>
-
-        <Progress value={pct} />
-
-        <div className="card__body goal-card__body">
-          {api.loading ? (
-            <div className="stack stack--sm">
-              <span className="skeleton" style={{ height: 18 }} />
-              <span className="skeleton" style={{ height: 18, width: '70%' }} />
-            </div>
-          ) : list.length === 0 ? (
-            <p className="text-sm text-subtle">No {cfg.label.toLowerCase()} goals yet.</p>
-          ) : (
-            <ul className="goal-list">
-              {list.map((goal, index) => (
-                <GoalRow
-                  key={`${index}-${goal.createdAt}`}
-                  text={goal.text}
-                  completed={goal.completed}
-                  onToggle={() => void api.toggle(cfg.type, index)}
-                  onCommit={(text) => void api.update(cfg.type, index, text)}
-                  onDelete={async () => {
-                    const ok = await confirm({
-                      title: 'Delete goal?',
-                      message: `“${goal.text}” will be removed. This can’t be undone.`,
-                      confirmLabel: 'Delete',
-                      destructive: true,
-                    });
-                    if (ok) void api.remove(cfg.type, index);
-                  }}
-                />
-              ))}
-            </ul>
-          )}
-
-          <form className="goal-add" onSubmit={submit}>
-            <input
-              className="input input--sm"
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              placeholder={`Add a ${cfg.label.toLowerCase()} goal…`}
-              aria-label={`Add a ${cfg.label.toLowerCase()} goal`}
-            />
-            <button type="submit" className="btn btn--secondary btn--sm btn--icon" disabled={!draft.trim()} aria-label="Add goal">
-              <Icon name="plus" />
-            </button>
-          </form>
-        </div>
-      </section>
-
-      <GoalHistoryModal
-        open={historyOpen}
-        onClose={() => setHistoryOpen(false)}
-        label={cfg.label}
-        load={() => api.loadHistory(cfg.type)}
-      />
-    </>
-  );
-}
-
-function GoalRow({
-  text,
-  completed,
-  onToggle,
-  onCommit,
-  onDelete,
-}: {
-  text: string;
-  completed: boolean;
-  onToggle: () => void;
-  onCommit: (text: string) => void;
-  onDelete: () => void;
-}) {
-  const [value, setValue] = useState(text);
-  const [editing, setEditing] = useState(false);
-
-  // Adopt remote edits, but never while the field is being typed in.
-  useEffect(() => {
-    if (!editing) setValue(text);
-  }, [text, editing]);
-
-  return (
-    <li className={`goal-row${completed ? ' is-done' : ''}`}>
-      <input
-        type="checkbox"
-        className="check"
-        checked={completed}
-        onChange={onToggle}
-        aria-label={completed ? `Mark “${text}” as not done` : `Mark “${text}” as done`}
-      />
-      <input
-        className="goal-row__text"
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
-        onFocus={() => setEditing(true)}
-        onBlur={() => {
-          setEditing(false);
-          if (value.trim() !== text) onCommit(value);
-        }}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') e.currentTarget.blur();
-          if (e.key === 'Escape') {
-            setValue(text);
-            e.currentTarget.blur();
-          }
-        }}
-        aria-label="Goal text"
-      />
-      <button type="button" className="icon-btn icon-btn--sm icon-btn--danger goal-row__delete" onClick={onDelete} aria-label={`Delete goal “${text}”`}>
-        <Icon name="close" />
-      </button>
-    </li>
-  );
-}
-
-function GoalHistoryModal({
-  open,
-  onClose,
-  label,
-  load,
-}: {
-  open: boolean;
-  onClose: () => void;
-  label: string;
-  load: () => Promise<ArchivedGoal[]>;
-}) {
-  const [items, setItems] = useState<ArchivedGoal[] | null>(null);
-
-  useEffect(() => {
-    if (!open) {
-      setItems(null);
-      return;
-    }
-    let alive = true;
-    void load().then((res) => {
-      if (alive) setItems(res);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [open, load]);
-
-  const grouped = useMemo(() => {
-    const map = new Map<string, ArchivedGoal[]>();
-    (items ?? []).forEach((item) => {
-      const period = item.period || 'Unknown period';
-      const bucket = map.get(period);
-      if (bucket) bucket.push(item);
-      else map.set(period, [item]);
-    });
-    return [...map.entries()].sort((a, b) => b[0].localeCompare(a[0]));
-  }, [items]);
-
-  return (
-    <Modal open={open} onClose={onClose} title={`${label} goal history`} subtitle="Archived when each period rolled over">
-      {items === null ? (
-        <Spinner />
-      ) : grouped.length === 0 ? (
-        <EmptyState icon="history" title="Nothing archived yet" sub={`${label} goals move here automatically when the period ends.`} inline />
-      ) : (
-        <div className="stack stack--lg">
-          {grouped.map(([period, goals]) => {
-            const done = goals.filter((g) => g.completed).length;
-            return (
-              <div key={period} className="stack stack--sm">
-                <div className="row row--between">
-                  <h3 className="card__title">{period}</h3>
-                  <span className="badge badge--neutral">
-                    {done}/{goals.length}
-                  </span>
-                </div>
-                <Progress value={goals.length ? (done / goals.length) * 100 : 0} />
-                <ul className="stack stack--sm" style={{ marginTop: 'var(--s-1)' }}>
-                  {goals.map((g, i) => (
-                    <li key={`${period}-${i}`} className={`history-item${g.completed ? ' is-done' : ''}`}>
-                      <Icon name={g.completed ? 'check' : 'close'} />
-                      <span>{g.text}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </Modal>
-  );
-}
-
 /* ---------------- Today ---------------- */
 
-function TodayCard({ tasks, onToggle }: { tasks: Task[]; onToggle: (name: string, day: number) => void }) {
+const HABIT_COLORS = ['#f29a8a', '#efc956', '#86cd95', '#86b8f2', '#c0a3ee', '#f6b076', '#79cdc6'];
+const LAST_WEEK = [6, 5, 4, 3, 2, 1, 0];
+
+type Filter = 'all' | 'todo' | 'done';
+
+function TodayCard({ uid, tasks, onToggle }: { uid: string; tasks: Task[]; onToggle: (name: string, day: number) => void }) {
   const day = new Date().getDate();
+  const [filter, setFilter] = useState<Filter>('all');
+  const { ticked, streak } = useStreaks(uid);
   if (tasks.length === 0) return null;
-  const done = tasks.filter((t) => t.days[String(day)] === true).length;
+
+  const shown = tasks
+    .map((task, i) => ({ task, color: HABIT_COLORS[i % HABIT_COLORS.length], done: task.days[String(day)] === true }))
+    .filter((h) => filter === 'all' || (filter === 'done') === h.done);
 
   return (
     <Card
-      title="Today"
+      title="Today’s habits"
       subtitle={new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
       actions={
-        <span className="badge badge--accent">
-          {done}/{tasks.length}
-        </span>
+        <Segmented
+          value={filter}
+          onChange={setFilter}
+          ariaLabel="Filter habits"
+          options={[
+            { value: 'all', label: 'All' },
+            { value: 'todo', label: 'To do' },
+            { value: 'done', label: 'Done' },
+          ]}
+        />
       }
       className="today-card"
     >
-      <ul className="today-list">
-        {tasks.map((task) => {
-          const checked = task.days[String(day)] === true;
-          return (
-            <li key={task.name}>
-              <label className={`today-item${checked ? ' is-done' : ''}`}>
-                <input
-                  type="checkbox"
-                  className="check check--accent check--lg"
-                  checked={checked}
-                  onChange={() => onToggle(task.name, day)}
-                />
-                <span className="truncate">{task.name}</span>
-              </label>
-            </li>
-          );
-        })}
-      </ul>
+      {shown.length === 0 ? (
+        <p className="text-muted">{filter === 'todo' ? 'Nothing left to do today.' : 'Nothing ticked yet today.'}</p>
+      ) : (
+        <ul className="habit-cards">
+          {shown.map(({ task, color, done }) => {
+            const run = streak(task.name);
+            return (
+              <li key={task.name}>
+                <button
+                  type="button"
+                  className="habit-tile"
+                  style={{ ['--habit' as string]: color }}
+                  aria-pressed={done}
+                  onClick={() => onToggle(task.name, day)}
+                >
+                  <span className="habit-tile__check">
+                    <Icon name="check" />
+                  </span>
+                  <span className="habit-tile__name">{task.name}</span>
+                  <span className="habit-tile__foot">
+                    <span>{run ? `${run} day${run === 1 ? '' : 's'}` : 'Start today'}</span>
+                    <span className="habit-tile__week" title="Last 7 days" aria-hidden="true">
+                      {LAST_WEEK.map((ago) => (
+                        <i key={ago} className={ticked(task.name, ago) ? 'is-on' : undefined} />
+                      ))}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </Card>
   );
 }

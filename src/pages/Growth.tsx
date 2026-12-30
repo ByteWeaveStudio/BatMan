@@ -8,6 +8,7 @@ import { percent } from '../lib/format';
 import { PILLARS } from '../lib/types';
 import { PageHeader, Segmented, Spinner, Stat } from '../components/primitives';
 import { TreeView } from './growth/TreeView';
+import { PillarTrees } from './growth/PillarTrees';
 import { MindMapView } from './growth/MindMapView';
 
 type View = 'tree' | 'map';
@@ -66,7 +67,10 @@ export function Growth() {
       {api.loading ? (
         <Spinner large label="Loading your growth tree" />
       ) : view === 'tree' ? (
-        <TreeView api={api} selection={selection} setSelection={setSelection} />
+        <>
+          <PillarTrees areasOf={api.areasOf} />
+          <TreeView api={api} selection={selection} setSelection={setSelection} />
+        </>
       ) : (
         <MindMapView api={api} selection={selection} setSelection={setSelection} />
       )}

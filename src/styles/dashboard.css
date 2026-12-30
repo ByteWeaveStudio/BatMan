@@ -1,189 +1,21 @@
-/* ---------------- Goals ---------------- */
-
-.goal-grid {
-  display: grid;
-  gap: var(--s-4);
-  grid-template-columns: 1fr;
-  margin-bottom: var(--s-4);
-}
-
-@media (min-width: 700px) {
-  .goal-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-.goal-card {
-  display: flex;
-  flex-direction: column;
-}
-
-.goal-card__header {
-  border-bottom: none;
-  padding-bottom: var(--s-3);
-}
-
-.goal-card .progress {
-  border-radius: 0;
-  height: 3px;
-}
-
-.goal-card__body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-3);
-  padding: var(--s-4) var(--s-5) var(--s-4);
-  flex: 1;
-}
-
-.goal-list {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.goal-row {
-  display: flex;
-  align-items: center;
-  gap: var(--s-3);
-  padding: var(--s-1) var(--s-2);
-  margin: 0 calc(var(--s-2) * -1);
-  border-radius: var(--r-sm);
-  transition: background var(--dur-fast) var(--ease);
-}
-
-.goal-row:hover {
-  background: var(--surface-2);
-}
-
-.goal-row__text {
-  flex: 1;
-  min-width: 0;
-  border: none;
-  background: transparent;
-  padding: var(--s-1) 0;
-  font-size: var(--text-base);
-  border-radius: var(--r-xs);
-}
-
-.goal-row__text:focus {
-  outline: none;
-  box-shadow: 0 1px 0 0 var(--accent);
-}
-
-.goal-row.is-done .goal-row__text {
-  text-decoration: line-through;
-  color: var(--text-subtle);
-}
-
-.goal-row__delete {
-  opacity: 0;
-  flex: none;
-  transition: opacity var(--dur-fast) var(--ease);
-}
-
-.goal-row:hover .goal-row__delete,
-.goal-row:focus-within .goal-row__delete {
-  opacity: 1;
-}
-
-/* Hover reveal is a lie on touch — always show the control there. */
-@media (hover: none) {
-  .goal-row__delete,
-  .habit-name__delete {
-    opacity: 1;
-  }
-}
-
-.goal-add {
-  display: flex;
-  gap: var(--s-2);
-  margin-top: auto;
-  padding-top: var(--s-2);
-}
-
-.goal-add .input {
-  flex: 1;
-}
-
-.history-item {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--s-2);
-  font-size: var(--text-base);
-  color: var(--text-muted);
-}
-
-.history-item svg {
-  width: 15px;
-  height: 15px;
-  flex: none;
-  margin-top: 3px;
-  color: var(--text-subtle);
-}
-
-.history-item.is-done {
-  color: var(--text);
-}
-
-.history-item.is-done svg {
-  color: var(--success);
-}
-
 /* ---------------- Today ---------------- */
 
 .today-card {
   margin-bottom: var(--s-4);
 }
 
-.today-list {
-  display: grid;
-  gap: var(--s-2);
-  grid-template-columns: 1fr;
-}
-
-@media (min-width: 640px) {
-  .today-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+/* Hover reveal is a lie on touch — always show the control there. */
+@media (hover: none) {
+  .habit-name .habit-name__delete {
+    opacity: 1;
   }
-}
-
-@media (min-width: 1100px) {
-  .today-list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-.today-item {
-  display: flex;
-  align-items: center;
-  gap: var(--s-3);
-  padding: var(--s-3);
-  min-height: 48px;
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  background: var(--surface-2);
-  font-size: var(--text-base);
-  font-weight: var(--weight-medium);
-  cursor: pointer;
-  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
-}
-
-.today-item:hover {
-  border-color: var(--border-strong);
-}
-
-.today-item.is-done {
-  background: var(--accent-soft);
-  border-color: var(--accent-border);
-  color: var(--text-muted);
-}
-
-.today-item.is-done span {
-  text-decoration: line-through;
 }
 
 /* ---------------- Habit grid ---------------- */
+
+.habit-card {
+  background: var(--surface);
+}
 
 .habit-card .card__header {
   flex-wrap: wrap;

@@ -383,10 +383,11 @@
 /* ---------------- Surfaces ---------------- */
 
 .card {
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
   border-radius: var(--r-lg);
-  box-shadow: var(--shadow-xs);
+  backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow: var(--shadow-sm);
   min-width: 0;
   /* Flush content (tables, lists) has to respect the rounded corners. */
   overflow: hidden;
@@ -402,7 +403,8 @@
 }
 
 .card__title {
-  font-size: var(--text-md);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
   font-weight: var(--weight-semibold);
   letter-spacing: -0.01em;
 }
@@ -435,10 +437,11 @@
   flex-direction: column;
   gap: var(--s-1);
   padding: var(--s-4) var(--s-5);
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
   border-radius: var(--r-lg);
-  box-shadow: var(--shadow-xs);
+  backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow: var(--shadow-sm);
   min-width: 0;
 }
 
@@ -739,6 +742,7 @@
 }
 
 .modal__title {
+  font-family: var(--font-display);
   font-size: var(--text-lg);
   font-weight: var(--weight-semibold);
 }
@@ -800,7 +804,7 @@
 .toasts {
   position: fixed;
   z-index: var(--z-toast);
-  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + var(--s-3));
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + var(--s-5));
   left: var(--s-3);
   right: var(--s-3);
   display: flex;

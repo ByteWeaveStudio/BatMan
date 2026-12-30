@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Icon, type IconName } from './Icon';
+import { DotNumber } from './DotNumber';
 import { clamp } from '../lib/format';
 
 export function Card({
@@ -47,7 +48,7 @@ export function Stat({
   return (
     <div className="stat">
       <span className="stat__label">{label}</span>
-      <span className={`stat__value${tone ? ` stat__value--${tone}` : ''}`}>{value}</span>
+      <span className={`stat__value${tone ? ` stat__value--${tone}` : ''}`}>{typeof value === 'string' ? <DotNumber value={value} /> : value}</span>
       {meta ? <span className="stat__meta">{meta}</span> : null}
     </div>
   );

@@ -91,10 +91,12 @@
       // Applied before paint so the first frame is already in the right theme.
       (function () {
         try {
-          var stored = localStorage.getItem('batman.theme');
-          var theme = stored === 'light' || stored === 'dark' ? stored
-            : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-          document.documentElement.dataset.theme = theme;
+          var stored = localStorage.getItem('planner.time');
+          var h = new Date().getHours();
+          var time = /^(dawn|noon|dusk|night)$/.test(stored) ? stored
+            : h < 5 || h >= 20 ? 'night' : h < 11 ? 'dawn' : h < 17 ? 'noon' : 'dusk';
+          document.documentElement.dataset.theme = time === 'night' ? 'dark' : 'light';
+          document.documentElement.dataset.time = time;
         } catch (e) {
           document.documentElement.dataset.theme = 'light';
         }

@@ -1,52 +1,69 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
-type Theme = 'light' | 'dark';
-const STORAGE_KEY = 'batman.theme';
+export type TimeOfDay = 'dawn' | 'noon' | 'dusk' | 'night';
+type Choice = TimeOfDay | 'auto';
 
-function initialTheme(): Theme {
-  const attr = document.documentElement.dataset.theme;
-  if (attr === 'light' || attr === 'dark') return attr;
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+const TIMES: TimeOfDay[] = ['dawn', 'noon', 'dusk', 'night'];
+/* index.html reads this key and repeats timeFor() before first paint. */
+const STORAGE_KEY = 'planner.time';
+
+function timeFor(hour: number): TimeOfDay {
+  if (hour < 5 || hour >= 20) return 'night';
+  if (hour < 11) return 'dawn';
+  return hour < 17 ? 'noon' : 'dusk';
+}
+
+function storedChoice(): Choice {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY) as TimeOfDay | null;
+    if (raw && TIMES.includes(raw)) return raw;
+  } catch {
+    /* storage unavailable */
+  }
+  return 'auto';
 }
 
 interface ThemeValue {
-  theme: Theme;
+  theme: 'light' | 'dark';
+  time: TimeOfDay;
+  /** True while the scene follows the clock. */
+  auto: boolean;
+  setTime: (next: Choice) => void;
   toggle: () => void;
 }
 
 const ThemeContext = createContext<ThemeValue | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(initialTheme);
+  const [choice, setChoice] = useState<Choice>(storedChoice);
+  const [clock, setClock] = useState<TimeOfDay>(() => timeFor(new Date().getHours()));
+
+  useEffect(() => {
+    const id = setInterval(() => setClock(timeFor(new Date().getHours())), 60_000);
+    return () => clearInterval(id);
+  }, []);
+
+  const time = choice === 'auto' ? clock : choice;
+  const theme = time === 'night' ? 'dark' : 'light';
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-  }, [theme]);
+    document.documentElement.dataset.time = time;
+  }, [theme, time]);
 
-  // Follow the OS until the user picks a side.
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const onChange = (e: MediaQueryListEvent) => {
-      if (localStorage.getItem(STORAGE_KEY)) return;
-      setTheme(e.matches ? 'dark' : 'light');
-    };
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
+  const setTime = useCallback((next: Choice) => {
+    setChoice(next);
+    try {
+      if (next === 'auto') localStorage.removeItem(STORAGE_KEY);
+      else localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      /* storage unavailable */
+    }
   }, []);
 
-  const toggle = useCallback(() => {
-    setTheme((prev) => {
-      const next = prev === 'dark' ? 'light' : 'dark';
-      try {
-        localStorage.setItem(STORAGE_KEY, next);
-      } catch {
-        /* storage unavailable */
-      }
-      return next;
-    });
-  }, []);
+  const toggle = useCallback(() => setTime(theme === 'dark' ? 'noon' : 'night'), [setTime, theme]);
 
-  const value = useMemo(() => ({ theme, toggle }), [theme, toggle]);
+  const value = useMemo(() => ({ theme, time, auto: choice === 'auto', setTime, toggle }) as const, [theme, time, choice, setTime, toggle]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 

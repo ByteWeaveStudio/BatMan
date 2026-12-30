@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth, useUid } from '../context/AuthContext';
 import { useYear } from '../context/YearContext';
-import { useTheme } from '../context/ThemeContext';
+import { useTheme, type TimeOfDay } from '../context/ThemeContext';
+import { dayCompletion, useTasks } from '../hooks/useTasks';
+import { currentMonth } from '../lib/dates';
 import { initialsOf } from '../lib/format';
 import { Icon, type IconName } from './Icon';
-import { BatMark } from './BatMark';
+import { Scene } from './Scene';
 
 interface NavItem {
   to: string;
@@ -16,13 +18,14 @@ interface NavItem {
 
 const NAV: NavItem[] = [
   { to: '/', label: 'Dashboard', short: 'Home', icon: 'dashboard' },
+  { to: '/goals', label: 'Goals', short: 'Goals', icon: 'goals' },
   { to: '/analytics', label: 'Analytics', short: 'Stats', icon: 'analytics' },
   { to: '/expenses', label: 'Expenses', short: 'Spend', icon: 'expenses' },
   { to: '/portfolio', label: 'Portfolio', short: 'Money', icon: 'portfolio' },
   { to: '/growth', label: 'Growth', short: 'Growth', icon: 'growth' },
 ];
 
-const RAIL_KEY = 'batman.rail';
+const RAIL_KEY = 'planner.rail';
 
 function useRailCollapsed() {
   const [collapsed, setCollapsed] = useState(() => {
@@ -55,11 +58,13 @@ export function AppShell() {
 
   return (
     <div className={`shell${collapsed ? ' shell--rail-collapsed' : ''}`}>
+      <Backdrop />
       <aside className="rail">
-        <div className="rail__brand">
-          <BatMark size={28} />
-          {collapsed ? null : <span className="rail__wordmark">BatMan</span>}
-        </div>
+        {collapsed ? null : (
+          <div className="rail__brand">
+            <YearPicker />
+          </div>
+        )}
         <nav className="rail__nav" aria-label="Main">
           {NAV.map((item) => (
             <NavLink
@@ -75,7 +80,6 @@ export function AppShell() {
           ))}
         </nav>
         <div className="rail__foot">
-          {collapsed ? null : <YearPicker />}
           <button
             type="button"
             className="rail__toggle"
@@ -117,15 +121,11 @@ export function AppShell() {
 function TopBar() {
   return (
     <header className="topbar">
-      <div className="topbar__brand">
-        <BatMark size={24} />
-        <span className="topbar__wordmark">BatMan</span>
-      </div>
       <div className="topbar__year">
         <YearPicker compact />
       </div>
       <div className="spacer" />
-      <ThemeToggle />
+      <TimePicker />
       <AccountMenu />
     </header>
   );
@@ -134,41 +134,59 @@ function TopBar() {
 function YearPicker({ compact }: { compact?: boolean }) {
   const { year, setYear, options } = useYear();
   return (
-    <div className={`year-picker${compact ? ' year-picker--compact' : ''}`}>
-      {!compact ? (
-        <label className="year-picker__label" htmlFor="year-select">
-          Viewing year
-        </label>
-      ) : null}
-      <select
-        id={compact ? 'year-select-compact' : 'year-select'}
-        className="select select--sm year-picker__select"
-        value={year}
-        onChange={(e) => setYear(Number.parseInt(e.target.value, 10))}
-        aria-label="Select year"
-      >
-        {options.map((y) => (
-          <option key={y} value={y}>
-            {y}
-          </option>
-        ))}
-      </select>
-    </div>
+    <select
+      className={`year-picker${compact ? ' year-picker--compact' : ''}`}
+      value={year}
+      onChange={(e) => setYear(Number.parseInt(e.target.value, 10))}
+      aria-label="Select year"
+    >
+      {options.map((y) => (
+        <option key={y} value={y}>
+          {y}
+        </option>
+      ))}
+    </select>
   );
 }
 
-function ThemeToggle() {
-  const { theme, toggle } = useTheme();
+/** The balloon tracks today's habits on every page. */
+function Backdrop() {
+  const uid = useUid();
+  const { time } = useTheme();
+  const now = new Date();
+  const month = currentMonth();
+  const { tasks } = useTasks(uid, now.getFullYear(), month);
+  return <Scene month={month} time={time} progress={dayCompletion(tasks, now.getDate())} />;
+}
+
+const TIME_OPTIONS: { value: TimeOfDay; label: string; icon: IconName }[] = [
+  { value: 'dawn', label: 'Morning', icon: 'sunrise' },
+  { value: 'noon', label: 'Afternoon', icon: 'sun' },
+  { value: 'dusk', label: 'Evening', icon: 'sunset' },
+  { value: 'night', label: 'Night', icon: 'moon' },
+];
+
+function TimePicker() {
+  const { time, auto, setTime } = useTheme();
   return (
-    <button
-      type="button"
-      className="icon-btn"
-      onClick={toggle}
-      aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-      title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
-    >
-      <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
-    </button>
+    <div className="time-picker" role="group" aria-label="Time of day">
+      <button type="button" className="time-picker__auto" aria-pressed={auto} onClick={() => setTime('auto')} title="Follow the clock">
+        Auto
+      </button>
+      {TIME_OPTIONS.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          className={`time-picker__item${time === o.value ? ' is-active' : ''}`}
+          aria-pressed={!auto && time === o.value}
+          aria-label={o.label}
+          title={o.label}
+          onClick={() => setTime(o.value)}
+        >
+          <Icon name={o.icon} />
+        </button>
+      ))}
+    </div>
   );
 }
 
